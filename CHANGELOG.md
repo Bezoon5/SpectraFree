@@ -2,6 +2,11 @@
 
 All notable changes to SpectraFree are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [semantic versioning](https://semver.org/).
 
+## [1.6.1] - 2026-12-04
+
+### Changed
+- The example picker is now called **Experiment files** and sits at the top of the sidebar, above the sample list.
+
 ## [1.6.0] - 2026-12-04
 
 ### Added

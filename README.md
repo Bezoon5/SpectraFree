@@ -123,7 +123,7 @@ Online or offline with your own data. Export FCS files from your cytometer softw
 
 ## Example data
 
-Three synthetic experiments are built in, generated in the browser with known answers, so they double as teaching material. Switch between them with **Example data** in the sidebar. The 4-colour experiment loads on first open.
+Four synthetic experiments are built in, generated in the browser with known answers, so they double as teaching material. Switch between them with **Experiment files** at the top of the sidebar. The 4-colour experiment loads on first open.
 
 **4-colour: FITC, PE, PerCP, APC** (6 tubes)
 

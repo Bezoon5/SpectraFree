@@ -184,9 +184,9 @@ td{padding:5px 10px;border-bottom:1px solid var(--line);text-align:right;font-fa
 .sitem[aria-current="true"]{background:var(--accent-soft);color:var(--accent);font-weight:600}
 .sitem .sname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .sitem .sn{flex:0 0 auto;font-family:var(--f-mono);font-size:11px;color:var(--muted);font-weight:400}
-.exrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
-.exrow label{font-size:12px;color:var(--muted);font-weight:600}
-.exrow select{flex:1 1 140px;min-width:0}
+.exrow{display:flex;flex-direction:column;gap:6px;margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.exrow label{font-size:15px;font-weight:600;color:var(--ink)}
+.exrow select{width:100%;min-width:0}
 .volrow{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
 .volrow label{font-size:12px;color:var(--muted);font-weight:600}
 .volin{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--muted)}
@@ -383,10 +383,8 @@ table.labels input{width:min(260px,100%)}
   <div class="work">
   <aside class="side" aria-label="Samples and gates">
     <section class="sidecard">
-      <div class="sidehead"><h2>Samples</h2><span id="sampleCount" class="sidecount"></span></div>
-      <ul id="sampleList" class="samplelist"></ul>
       <div class="exrow">
-        <label for="exampleSel">Example data</label>
+        <label for="exampleSel">Experiment files</label>
         <select id="exampleSel">
           <option value="" disabled>Your files</option>
           <option value="accuri">4-colour: FITC, PE, PerCP, APC</option>
@@ -395,6 +393,8 @@ table.labels input{width:min(260px,100%)}
           <option value="tcell">11-colour T-cell activation</option>
         </select>
       </div>
+      <div class="sidehead"><h2>Samples</h2><span id="sampleCount" class="sidecount"></span></div>
+      <ul id="sampleList" class="samplelist"></ul>
       <div class="volrow">
         <label for="volInput">Volume analysed</label>
         <span class="volin"><input id="volInput" type="text" inputmode="decimal" autocomplete="off" aria-describedby="volHelp"><span>µL</span></span>
@@ -510,7 +510,7 @@ table.labels input{width:min(260px,100%)}
       <div class="field"><label for="ccH">Doublet check against</label><select id="ccH"></select></div>
       <div class="field"><label for="ccParent">Start from</label><select id="ccParent"></select></div>
     </div>
-    <p class="sub ccintro">Auto-gating first keeps single cells: clumps of two cells have twice the DNA area but not twice the height. It then fits the DNA histogram with a G0/G1 peak, a G2/M peak at about twice the DNA, and S phase between them. It adds gates and two plots so you can check the result. To try it, choose <strong>Cell cycle: PI</strong> under <strong>Example data</strong> in the sidebar.</p>
+    <p class="sub ccintro">Auto-gating first keeps single cells: clumps of two cells have twice the DNA area but not twice the height. It then fits the DNA histogram with a G0/G1 peak, a G2/M peak at about twice the DNA, and S phase between them. It adds gates and two plots so you can check the result. To try it, choose <strong>Cell cycle: PI</strong> under <strong>Experiment files</strong> in the sidebar.</p>
     <div id="ccOut"></div>
   </section>
       </div>
@@ -523,7 +523,7 @@ table.labels input{width:min(260px,100%)}
         <button type="button" id="tunCopy" class="btn">Copy results</button>
       </div>
     </div>
-    <p class="sub ccintro">TUNEL labels the DNA strand breaks of late apoptosis. The analysis removes debris, keeps single cells, then sets the TUNEL+ threshold from the <strong>negative control</strong> (cells processed without the TdT enzyme): by default, the level 99% of its single cells stay below. The same gates then apply to every sample. Give each tube a role below. To try it, choose <strong>TUNEL apoptosis: FITC-dUTP, PI</strong> under <strong>Example data</strong> in the sidebar.</p>
+    <p class="sub ccintro">TUNEL labels the DNA strand breaks of late apoptosis. The analysis removes debris, keeps single cells, then sets the TUNEL+ threshold from the <strong>negative control</strong> (cells processed without the TdT enzyme): by default, the level 99% of its single cells stay below. The same gates then apply to every sample. Give each tube a role below. To try it, choose <strong>TUNEL apoptosis: FITC-dUTP, PI</strong> under <strong>Experiment files</strong> in the sidebar.</p>
     <div class="ccsetup">
       <div class="field"><label for="tunCh">TUNEL channel</label><select id="tunCh"></select></div>
       <div class="field"><label for="tunDna">DNA counterstain (optional)</label><select id="tunDna"></select></div>
@@ -3597,7 +3597,7 @@ $('#wsFile').addEventListener('change', e => { const f = e.target.files[0]; e.ta
 
 
 /* ---------------- Batch reports: PDF and PowerPoint ---------------- */
-const APP_VERSION = '1.6.0';
+const APP_VERSION = '1.6.1';
 // One report page for the current sample: plots on the left, statistics on the right.
 // header=false leaves the title out (the PowerPoint slide has it as editable text instead).
 function composeReportPage(W, H, opts = {}){

@@ -23,6 +23,7 @@ The page has:
 | Area | What it does |
 |---|---|
 | **Header** | Undo / Redo, the light/dark theme button, **Open FCS files** and **Export** |
+| **Sidebar: Experiment files** | Switches between the built-in training experiments (4-colour, cell cycle, TUNEL, 11-colour T-cell activation). It shows *Your files* once you open your own |
 | **Sidebar: Samples** | Every open tube with its event count. Click one to switch to it. Below the list, **Volume analysed** gives events per µL |
 | **Sidebar: Gates** | The gate hierarchy with counts and % of parent. Click a gate to select it; the eye shows that population in the active plot; ▼ folds a branch |
 | **Sample bar** | The current tube, with ‹ › to step through tubes and the file's details |
@@ -83,7 +84,7 @@ Type a new number into the FL1-A → FL2-A cell, for example 20. The FL1+ popula
 
 ## 4. Cell-cycle analysis
 
-1. In the sidebar, set **Example data** to **Cell cycle: PI**. Two tubes load (untreated and G2/M arrest) and the **Cell cycle** tab opens. Plot B shows DNA area against height and plot C the DNA histogram, both ungated so you can see the raw data first.
+1. In the sidebar, set **Experiment files** to **Cell cycle: PI**. Two tubes load (untreated and G2/M arrest) and the **Cell cycle** tab opens. Plot B shows DNA area against height and plot C the DNA histogram, both ungated so you can see the raw data first.
 2. The DNA channel is set to FL2-A · PI and the doublet check to FL2-H. Press **Run auto-gating**.
 3. Plots B and C are gated:
    - **DNA area against height**: single cells form a straight diagonal band. Clumps of two cells sit below it, because they have twice the DNA area but not twice the height. The **Singlets** gate keeps the band. It has five corners: the tip at zero, the two far corners, and one halfway along each long side. Drag the halfway corners to bend an edge around your cells, or double-click an edge to add more corners.
@@ -153,7 +154,7 @@ Both make ordinary gates: adjust them with the handles, or undo.
 
 ## 8. A multicolour experiment: T-cell activation
 
-In the sidebar, set **Example data** to **11-colour T-cell activation**. (To get back to the exercises in sections 2 and 3, choose **4-colour: FITC, PE, PerCP, APC**.) Fourteen tubes load: stimulated and unstimulated samples, an unstained control, and one single stain for each of the 11 dyes (HLA-DR BUV395, CD3 BUV496, CD25 BUV615, CD137 BV421, CD69 BV480, CD8 BV750, CD4 FITC, viability 7-AAD, CD38 PE, CD134 PE-Cy7, CD154 APC).
+In the sidebar, set **Experiment files** to **11-colour T-cell activation**. (To get back to the exercises in sections 2 and 3, choose **4-colour: FITC, PE, PerCP, APC**.) Fourteen tubes load: stimulated and unstimulated samples, an unstained control, and one single stain for each of the 11 dyes (HLA-DR BUV395, CD3 BUV496, CD25 BUV615, CD137 BV421, CD69 BV480, CD8 BV750, CD4 FITC, viability 7-AAD, CD38 PE, CD134 PE-Cy7, CD154 APC).
 
 ### 8.1 Follow the gating strategy
 The eight plots are a complete strategy, top to bottom: **Lymphocytes** (FSC/SSC) → **Singlets** (FSC-A/FSC-H) → **Live CD3+** (7-AAD against CD3) → **CD4+** and **CD8+** → four quadrant plots of activation markers. Open the gate tree in the sidebar to see the same hierarchy with counts.
@@ -175,7 +176,7 @@ Click between the two tubes in the sample list. On CD4 T cells, CD69+ CD25+ goes
 
 TUNEL (terminal deoxynucleotidyl transferase dUTP nick end labelling) adds labelled nucleotides to the DNA strand breaks of late apoptosis. Cells processed without the TdT enzyme show what unlabelled cells look like, and set the threshold.
 
-1. In the sidebar, set **Example data** to **TUNEL apoptosis: FITC-dUTP, PI**. Four tubes load and the **TUNEL** tab opens.
+1. In the sidebar, set **Experiment files** to **TUNEL apoptosis: FITC-dUTP, PI**. Four tubes load and the **TUNEL** tab opens.
 2. Check **Sample roles**: the no-TdT tube is the negative control, the DNase I tube the positive control, then untreated and treated. Roles are guessed from file names; change any that are wrong, or set a tube to **Leave out**.
 3. The set-up already reads: TUNEL channel FL1-A (FITC-dUTP), DNA counterstain FL3-A (PI), doublet check PI area against height, threshold at the 99th percentile. Press **Run TUNEL analysis**.
 4. Three gates appear: **Cells** (debris removed on FSC), **Singlets**, and **TUNEL+**. Plot C overlays every tube's TUNEL histogram; plot D shows DNA content against TUNEL with the threshold as a dashed line.
