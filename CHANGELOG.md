@@ -2,6 +2,21 @@
 
 All notable changes to SpectraFree are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [semantic versioning](https://semver.org/).
 
+## [1.6.0] - 2026-12-04
+
+### Added
+- **TUNEL tab** for apoptosis by DNA strand-break labelling: sample roles (negative control without TdT, positive control with DNase I, untreated, treated, leave out), guessed from file names; automatic debris gate (permissive FSC limit) and singlets gate (DNA or FSC area against height), each overridable; TUNEL+ threshold at a chosen percentile (99th by default) of the pooled negative-control single cells, as a range gate that can be dragged.
+- TUNEL results per sample: single cells, TUNEL+ count and %, % above the negative control, fold change against untreated, median TUNEL intensity (all single cells and TUNEL+); quality checks for the positive control and the negative-control event count.
+- TUNEL+ cells by DNA content (Sub-G1, G0/G1, S, G2/M, >4N), using the cell-cycle fit of an untreated tube.
+- TUNEL plots: histogram with every included tube overlaid (normalised), and DNA content against TUNEL (or SSC against TUNEL) with a dashed threshold line on any dot plot that shows the TUNEL channel.
+- TUNEL export as CSV and JSON, Copy results, and a TUNEL block on PDF and PowerPoint report pages. TUNEL set-up is kept in undo history and workspaces.
+- **TUNEL apoptosis: FITC-dUTP, PI** example set: no-TdT negative control, DNase I positive control, untreated (4% apoptotic) and etoposide-treated (30% apoptotic, G2/M block) tubes.
+- Singlets gates can use a fixed area/height tolerance (for example ±15%) instead of the automatic one.
+- 12 smoke checks for the TUNEL analysis.
+
+### Changed
+- Histogram legends start below range-gate labels and drop "Example:" from sample names.
+
 ## [1.5.0] - 2026-11-19
 
 ### Performance (1M events, 40 parameters)

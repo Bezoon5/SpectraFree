@@ -10,6 +10,7 @@ A hands-on walkthrough using the example data that loads when you first open Spe
 - [6. Working with your own files](#6-working-with-your-own-files)
 - [7. Viewing tools: zoom, overlays, backgating, styles](#7-viewing-tools-zoom-overlays-backgating-styles)
 - [8. A multicolour experiment: T-cell activation](#8-a-multicolour-experiment-t-cell-activation)
+- [9. TUNEL apoptosis](#9-tunel-apoptosis)
 - [Keyboard and mouse reference](#keyboard-and-mouse-reference)
 - [Glossary](#glossary)
 
@@ -170,6 +171,25 @@ Click between the two tubes in the sample list. On CD4 T cells, CD69+ CD25+ goes
 ### 8.4 Report it
 **Export → PDF report** gives one page per tube, with all eight plots and the population table.
 
+## 9. TUNEL apoptosis
+
+TUNEL (terminal deoxynucleotidyl transferase dUTP nick end labelling) adds labelled nucleotides to the DNA strand breaks of late apoptosis. Cells processed without the TdT enzyme show what unlabelled cells look like, and set the threshold.
+
+1. In the sidebar, set **Example data** to **TUNEL apoptosis: FITC-dUTP, PI**. Four tubes load and the **TUNEL** tab opens.
+2. Check **Sample roles**: the no-TdT tube is the negative control, the DNase I tube the positive control, then untreated and treated. Roles are guessed from file names; change any that are wrong, or set a tube to **Leave out**.
+3. The set-up already reads: TUNEL channel FL1-A (FITC-dUTP), DNA counterstain FL3-A (PI), doublet check PI area against height, threshold at the 99th percentile. Press **Run TUNEL analysis**.
+4. Three gates appear: **Cells** (debris removed on FSC), **Singlets**, and **TUNEL+**. Plot C overlays every tube's TUNEL histogram; plot D shows DNA content against TUNEL with the threshold as a dashed line.
+5. Read the results: the treated tube is about 30% TUNEL+ against about 4% untreated. The negative control is 1% by design (that is what a 99th-percentile threshold means), so compare samples by **Above negative control**. The positive control should be almost all positive: if it is not, the labelling failed and the other results cannot be trusted.
+6. **TUNEL+ cells by DNA content**: about half of the treated tube's TUNEL+ cells have sub-G1 DNA (fragments have leaked out), and many of the rest have G2/M DNA, because etoposide stops cells in G2/M before they die.
+7. Drag the left edge of the **TUNEL+** gate on plot C and watch the results change. Press **Run TUNEL analysis** again to reset it.
+
+Things to know with your own data:
+- **Keep the debris gate generous.** Apoptotic cells shrink, so a tight FSC limit throws away the cells you are trying to count. The automatic limit only cuts off the separate debris peak; type a minimum FSC only if you need to.
+- **Prefer the DNA pulse for doublets.** On fixed cells with PI or DAPI, DNA area against height separates doublets better than FSC.
+- **Process the negative control like the samples**, ideally from the treated cells, so its autofluorescence matches the cells you measure. With several negative controls, their single cells are pooled.
+- **Without a DNA stain**, choose None: doublets are then checked on FSC, and plot D shows TUNEL against SSC.
+- Export → **TUNEL results** gives CSV or JSON for every sample; report pages include each sample's TUNEL result.
+
 ## Keyboard and mouse reference
 
 | Action | How |
@@ -205,4 +225,6 @@ Click between the two tubes in the sample list. On CD4 T cells, CD69+ CD25+ goes
 - **Sub-G1**: events with less DNA than G0/G1, usually apoptotic cells.
 - **Backgating**: highlighting a gated population on a plot of other channels, to see where it sits.
 - **Events/µL**: an absolute count: events in a population divided by the volume of sample the cytometer analysed.
+- **TUNEL**: terminal deoxynucleotidyl transferase dUTP nick end labelling; labels DNA strand breaks in late apoptosis.
+- **No-TdT control**: cells taken through the TUNEL protocol without the enzyme; the negative control that sets the threshold.
 - **CV**: coefficient of variation, the spread of a peak relative to its position. Lower is sharper.

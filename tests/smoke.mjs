@@ -371,6 +371,46 @@ try {
   check('results are the same after a tube is read again', eng.sameAfterReload);
   await page.close();
 
+  // ---------- 1.6: TUNEL apoptosis analysis
+  page = await freshPage();
+  const tun = await page.evaluate(async () => {
+    const o = {};
+    loadExampleSet('tunel');
+    o.roles = state.samples.map(x => tunelRole(x)).join(',');
+    fillTunelSetup();
+    o.setup = [$('#tunCh').value, $('#tunDna').value, $('#tunPair').value].join(' | ');
+    await runTunel();
+    const R = tunelRows(), by = role => R.rows.find(r => r.role === role);
+    o.gates = state.gates.filter(g => g.tun).map(g => g.name).join(' > ');
+    o.neg = by('neg').pct; o.pos = by('pos').pct; o.unt = by('untreated').pct; o.trt = by('treated').pct;
+    const ph = by('treated').phases, t = ph.reduce((a, b) => a + b, 0); o.subG1 = 100 * ph[0] / t;
+    // moving the gate moves the threshold and the results
+    const g = gateById(state.tunel.posId); const before = o.trt; g.pts[0][0] *= 3; refresh();
+    o.dragFollows = tunelRows().rows.find(r => r.role === 'treated').pct < before;
+    undo(); o.undoBack = Math.abs(tunelRows().rows.find(r => r.role === 'treated').pct - before) < 1e-9;
+    // a workspace keeps the TUNEL set-up
+    const ws = JSON.parse(JSON.stringify(workspaceObject())), w = cleanWorkspace(ws);
+    o.workspace = !!w.snap.tunel && w.snap.tunel.posId === state.tunel.posId && w.snap.tunel.roles[state.samples[0].name] === 'neg';
+    // role change: no negative control means no analysis
+    state.samples.forEach(x => ensureTunel().roles[x.name] = 'treated'); state.tunel.posId = null; state.gates = state.gates.filter(g => !g.tun);
+    await runTunel(); o.needsNeg = /negative control/.test($('#msgText').textContent) && !state.gates.some(g => g.tun);
+    const table = tunelTable(); o.tableNull = table === null;
+    return o;
+  });
+  check('TUNEL roles are guessed from the file names', tun.roles === 'neg,pos,untreated,treated', tun.roles);
+  check('TUNEL picks the FITC-dUTP channel, PI and the PI pulse for doublets', tun.setup === 'FL1-A | FL3-A | FL3-A|FL3-H', tun.setup);
+  check('TUNEL adds Cells → Singlets → TUNEL+ gates', tun.gates === 'Cells > Singlets > TUNEL+', tun.gates);
+  check('TUNEL negative control is 1% positive at the 99th percentile', Math.abs(tun.neg - 1) < 0.15, tun.neg.toFixed(2) + '%');
+  check('TUNEL positive control (DNase I) is almost all positive', tun.pos > 97, tun.pos.toFixed(1) + '%');
+  check('TUNEL untreated apoptosis matches the data (4% built in)', Math.abs(tun.unt - 4) < 1.2, tun.unt.toFixed(2) + '%');
+  check('TUNEL treated apoptosis matches the data (30% built in)', Math.abs(tun.trt - 30) < 1.5, tun.trt.toFixed(2) + '%');
+  check('TUNEL+ treated cells in sub-G1 match the data (55% built in)', Math.abs(tun.subG1 - 55) < 4, tun.subG1.toFixed(1) + '%');
+  check('dragging the TUNEL+ gate changes the results', tun.dragFollows);
+  check('undo restores the TUNEL threshold', tun.undoBack);
+  check('workspaces keep the TUNEL set-up and roles', tun.workspace);
+  check('TUNEL refuses to run without a negative control', tun.needsNeg && tun.tableNull);
+  await page.close();
+
   check('no JavaScript errors', errors.length === 0, errors.slice(0, 3).join(' | '));
 } finally {
   await browser.close();

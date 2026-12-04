@@ -1,7 +1,7 @@
 {
   "name": "spectrafree",
-  "version": "1.5.0",
-  "description": "Open-source flow cytometry (FACS) analysis that runs in the browser: gating, compensation and cell-cycle analysis in one HTML file.",
+  "version": "1.6.0",
+  "description": "Open-source flow cytometry (FACS) analysis that runs in the browser: gating, compensation, cell-cycle and TUNEL apoptosis analysis in one HTML file.",
   "private": true,
   "license": "GPL-3.0-or-later",
   "type": "module",

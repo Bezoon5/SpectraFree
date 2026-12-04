@@ -30,6 +30,7 @@ npm run bench   # 1-million-event timings at 10, 20 and 40 parameters
 - gate counts on the example data;
 - Auto-compensate's matrix against the spillover built into the example data, including detection with meaningless file names;
 - cell-cycle fit accuracy on both cell-cycle tubes;
+- TUNEL roles, gates, threshold and results against the TUNEL example's built-in answers;
 - adding and removing plots, and Undo / Redo;
 - zoom, overlays, backgating, plot styles, auto-gates, absolute counts, reports, the gate tree, shortcuts and tabs;
 - no JavaScript errors.
@@ -55,6 +56,7 @@ Everything is in `index.html`, in this order:
 | `Absolute counts` / `Auto-gates` | `sampleVol`, `setVolume`; `autoGateCells` (densest connected cluster → convex hull), `autoGateSinglets` |
 | `Compensation` | `applyComp`, `calcFromControls`, `autoCellMask`, `detectControls` |
 | `Cell cycle` | `fitCellCycle`, `singletWedge`, `runCellCycle`, results |
+| `TUNEL` | Roles (`guessTunelRole`), set-up, `runTunel` (gates and threshold), `tunelRowFor` / `tunelRows` (results, cached per sample), `renderTunel`, exports |
 | `Example data` | `writeFCS`, `makeTube`, `makeCellCycleTube`, and the 11-colour panel (`TC_CH`, `TC_SPILL`, `makeTCellTube`); all seeded so they are the same every time |
 | `Channel names` | `setLabel`, the Channel names table, the rename form in the axis menu |
 | `Files out` / `Exports` | `saveFile` (viewer downloads or browser download), `makeZip`, `buildFCS`, CSV helpers, statistics / events / cell-cycle exports |

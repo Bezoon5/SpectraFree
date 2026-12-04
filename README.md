@@ -5,7 +5,7 @@
 <h1 align="center">SpectraFree</h1>
 
 <p align="center"><strong>Open-source flow cytometry (FACS) analysis that runs in your web browser.</strong><br>
-Gating, compensation and cell-cycle analysis in a single HTML file. Your data never leaves your computer.</p>
+Gating, compensation, cell-cycle and TUNEL apoptosis analysis in a single HTML file. Your data never leaves your computer.</p>
 
 <p align="center">
   <a href="LICENSE"><img alt="Licence: GPL v3" src="https://img.shields.io/badge/licence-GPL--3.0-6b33c4"></a>
@@ -77,6 +77,18 @@ Online or offline with your own data. Export FCS files from your cytometer softw
 
 ![Cell-cycle results for a G2/M-arrested sample, with quality checks and a comparison of two samples](docs/screenshots/cell-cycle-results.png)
 
+### TUNEL apoptosis
+- **Sample roles**: negative control (no TdT), positive control (DNase I), untreated and treated, guessed from file names and editable.
+- **Automatic gating**: debris removed with a permissive, automatic FSC limit (apoptotic cells are smaller, so no tight cut-offs), then single cells from DNA area against height (or FSC when there is no DNA stain). Both limits can be typed in, and both are ordinary gates you can drag.
+- **Threshold from the negative control**: the TUNEL+ gate starts at the 99th percentile (adjustable) of the negative control's single cells, computed in real units so negative compensated values count. Drag it on the histogram and the results follow.
+- **Results for every sample**: single cells, TUNEL+ count, % TUNEL+, % above the negative control, fold change against untreated, and median TUNEL intensity of all single cells and of TUNEL+ cells. Checks flag a positive control that did not label.
+- **Apoptosis by cell-cycle phase**: with PI or DAPI, the TUNEL+ cells are split into Sub-G1, G0/G1, S, G2/M and >4N using the cell-cycle fit of an untreated tube.
+- **Plots**: TUNEL histogram with every sample overlaid, and DNA content against TUNEL with the threshold line (TUNEL against SSC without a DNA stain). Results export as CSV or JSON, and appear on report pages.
+
+![TUNEL histogram overlaying the negative control, positive control, untreated and treated tubes with the TUNEL+ gate, and DNA content against TUNEL with the threshold line](docs/screenshots/tunel-plots.png)
+
+![TUNEL results: per-sample table, quality checks, and TUNEL+ cells by DNA content](docs/screenshots/tunel-results.png)
+
 ### Absolute counts
 - **Events per µL** in the population table and statistics export, from the file's `$VOL` keyword (FCS 3.1) or a volume you type in for each sample.
 
@@ -127,6 +139,15 @@ Three synthetic experiments are built in, generated in the browser with known an
 | Untreated | Doublet discrimination and a normal cell-cycle profile |
 | G2/M arrest | A drug-arrested profile for comparison |
 
+**TUNEL apoptosis: FITC-dUTP, PI** (4 tubes, opens on the TUNEL tab, ready for Run TUNEL analysis)
+
+| Tube | What it teaches |
+|---|---|
+| Negative control, no TdT | Where the TUNEL+ threshold comes from: treated cells processed without the enzyme |
+| Positive control, DNase I | Checking that the labelling worked (almost every cell TUNEL+) |
+| Untreated | Background apoptosis (4% built in) |
+| Etoposide-treated | Apoptosis (30% built in), with a G2/M block; about half of the dying cells have sub-G1 DNA |
+
 **11-colour T-cell activation** (14 tubes) follows a typical 5-laser activation panel:
 
 | Laser | Marker | Dye |
@@ -157,6 +178,9 @@ The automated checks in [`tests/smoke.mjs`](tests/smoke.mjs) run the app in a he
 | 11-colour panel: largest error in any of the 110 spillover values | — | 0.07 percentage points |
 | Untreated cell cycle: G0/G1 / S / G2/M | 55.2 / 21.7 / 12.8% | 55.9 / 20.9 / 14.0% |
 | Arrested cell cycle: G0/G1 / S / G2/M | 16.8 / 12.8 / 51.3% | 17.1 / 12.2 / 52.5% |
+| TUNEL: untreated / treated apoptosis | 4 / 30% | 4.3 / 30.3% |
+| TUNEL: positive control / negative control | about 100 / 1% (by design) | 99.9 / 1.0% |
+| TUNEL: treated TUNEL+ cells with sub-G1 DNA | 55% | 53% |
 | FCS reading: float, 16-bit integer, log-amplified, FCS 2.0, escaped delimiters | correct values | correct values |
 
 **These checks use synthetic data only.** SpectraFree has not yet been compared against FlowJo, FCS Express, ModFit or instrument software on real samples. If you do that comparison, please share the results in an issue.

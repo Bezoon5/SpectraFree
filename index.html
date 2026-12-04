@@ -20,7 +20,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="SpectraFree: open-source flow cytometry (FACS) analysis that runs in your browser. Gating, compensation and cell-cycle analysis; your files never leave your computer.">
+<meta name="description" content="SpectraFree: open-source flow cytometry (FACS) analysis that runs in your browser. Gating, compensation, cell-cycle and TUNEL apoptosis analysis; your files never leave your computer.">
 <link rel="icon" type="image/svg+xml" href="docs/logo-mark.svg">
 <style>html,body{margin:0}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}img{max-width:100%}</style>
 <title>SpectraFree</title>
@@ -282,6 +282,17 @@ fieldset.chs legend{font-size:11px;text-transform:uppercase;letter-spacing:.06em
 .autoreport ul{margin:0;padding-left:18px}
 .autoreport li{margin:2px 0}
 .autoreport .why{color:var(--muted)}
+.tunnums input{width:100%}
+.tunroles td select{max-width:260px}
+.tunroles th[scope=row]{font-weight:500}
+#tunOut{margin-top:14px}
+#tunOut h3{margin:14px 0 6px}
+#tunOut td:first-child,#tunOut td:nth-child(2){font-family:var(--f-sans);white-space:normal;min-width:120px}
+#tunOut #tunTable td:nth-child(2),#tunOut #tunTable th:nth-child(2){text-align:left}
+#tunOut #tunPhase td:nth-child(2){font-family:var(--f-mono);min-width:0}
+#tunTable tr.cur,#tunPhase tr.cur{background:var(--accent-soft)}
+#tunOut th{white-space:normal}
+.tungrid{margin-top:4px}
 .ccsetup{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:8px 12px;margin-bottom:10px}
 .ccintro{margin-bottom:12px}
 .ccgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:14px 28px;margin-bottom:14px}
@@ -380,6 +391,7 @@ table.labels input{width:min(260px,100%)}
           <option value="" disabled>Your files</option>
           <option value="accuri">4-colour: FITC, PE, PerCP, APC</option>
           <option value="cellcycle">Cell cycle: PI</option>
+          <option value="tunel">TUNEL apoptosis: FITC-dUTP, PI</option>
           <option value="tcell">11-colour T-cell activation</option>
         </select>
       </div>
@@ -429,6 +441,7 @@ table.labels input{width:min(260px,100%)}
         <button type="button" role="tab" id="tab-pop" aria-controls="pane-pop" aria-selected="false" tabindex="-1">Populations</button>
         <button type="button" role="tab" id="tab-comp" aria-controls="pane-comp" aria-selected="false" tabindex="-1">Compensation</button>
         <button type="button" role="tab" id="tab-cc" aria-controls="pane-cc" aria-selected="false" tabindex="-1">Cell cycle</button>
+        <button type="button" role="tab" id="tab-tun" aria-controls="pane-tun" aria-selected="false" tabindex="-1">TUNEL</button>
         <button type="button" role="tab" id="tab-names" aria-controls="pane-names" aria-selected="false" tabindex="-1">Channel names</button>
         <button type="button" role="tab" id="tab-kw" aria-controls="pane-kw" aria-selected="false" tabindex="-1">File keywords</button>
       </div>
@@ -499,6 +512,33 @@ table.labels input{width:min(260px,100%)}
     </div>
     <p class="sub ccintro">Auto-gating first keeps single cells: clumps of two cells have twice the DNA area but not twice the height. It then fits the DNA histogram with a G0/G1 peak, a G2/M peak at about twice the DNA, and S phase between them. It adds gates and two plots so you can check the result. To try it, choose <strong>Cell cycle: PI</strong> under <strong>Example data</strong> in the sidebar.</p>
     <div id="ccOut"></div>
+  </section>
+      </div>
+      <div class="tabpane" role="tabpanel" id="pane-tun" aria-labelledby="tab-tun" hidden>
+  <section class="card" id="tunCard">
+    <div class="cardhead">
+      <h2>TUNEL apoptosis</h2>
+      <div class="ctrl">
+        <button type="button" id="tunRun" class="btn primary">Run TUNEL analysis</button>
+        <button type="button" id="tunCopy" class="btn">Copy results</button>
+      </div>
+    </div>
+    <p class="sub ccintro">TUNEL labels the DNA strand breaks of late apoptosis. The analysis removes debris, keeps single cells, then sets the TUNEL+ threshold from the <strong>negative control</strong> (cells processed without the TdT enzyme): by default, the level 99% of its single cells stay below. The same gates then apply to every sample. Give each tube a role below. To try it, choose <strong>TUNEL apoptosis: FITC-dUTP, PI</strong> under <strong>Example data</strong> in the sidebar.</p>
+    <div class="ccsetup">
+      <div class="field"><label for="tunCh">TUNEL channel</label><select id="tunCh"></select></div>
+      <div class="field"><label for="tunDna">DNA counterstain (optional)</label><select id="tunDna"></select></div>
+      <div class="field"><label for="tunPair">Doublet check</label><select id="tunPair"></select></div>
+      <div class="field"><label for="tunParent">Start from</label><select id="tunParent"></select></div>
+    </div>
+    <div class="ccsetup tunnums">
+      <div class="field"><label for="tunPct">Threshold percentile of negative control</label><input id="tunPct" type="text" inputmode="decimal" value="99" autocomplete="off"></div>
+      <div class="field"><label for="tunFsc">Debris: minimum FSC</label><input id="tunFsc" type="text" inputmode="decimal" placeholder="automatic" autocomplete="off"></div>
+      <div class="field"><label for="tunSsc">Debris: minimum SSC</label><input id="tunSsc" type="text" inputmode="decimal" placeholder="none" autocomplete="off"></div>
+      <div class="field"><label for="tunTol">Singlets: area/height tolerance ±%</label><input id="tunTol" type="text" inputmode="decimal" placeholder="automatic" autocomplete="off"></div>
+    </div>
+    <h3>Sample roles</h3>
+    <div class="tablewrap"><table id="tunRoles" class="ctrls tunroles"></table></div>
+    <div id="tunOut"></div>
   </section>
       </div>
       <div class="tabpane" role="tabpanel" id="pane-names" aria-labelledby="tab-names" hidden>
@@ -1301,8 +1341,11 @@ class Panel {
     if (!items.length) return;
     ctx.font = '11px ' + pal.fSans; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
     const maxW = Math.min(G.w * 0.6, 220), fit = t => { if (ctx.measureText(t).width <= maxW) return t; while (t.length > 1 && ctx.measureText(t + '…').width > maxW) t = t.slice(0, -1); return t + '…'; };
-    const rows = items.slice(0, 9).map(it => ({...it, t: fit(it.name)})), w = Math.max(...rows.map(r => ctx.measureText(r.t).width)) + 30, h = rows.length * 15 + 8;
-    const x = G.x0 + G.w - w - 6, y = G.y0 + 6;
+    const short = t => t.replace(/^Example: /, '').replace(/ \(synthetic\)$/, '');
+    const rows = items.slice(0, 9).map(it => ({...it, t: fit(short(it.name))})), w = Math.max(...rows.map(r => ctx.measureText(r.t).width)) + 30, h = rows.length * 15 + 8;
+    // on histograms, start below the range-gate labels (drawn from the top, up to three rows)
+    const ranges = this.isHist ? Math.min(3, this.gatesHere().filter(g => g.type === 'range').length) : 0;
+    const x = G.x0 + G.w - w - 6, y = G.y0 + 6 + ranges * 21;
     ctx.globalAlpha = 0.88; ctx.fillStyle = pal.surface; ctx.fillRect(x, y, w, h); ctx.globalAlpha = 1;
     ctx.strokeStyle = pal.line; ctx.lineWidth = 1; ctx.strokeRect(x + .5, y + .5, w - 1, h - 1);
     rows.forEach((r, k) => {
@@ -1372,6 +1415,7 @@ class Panel {
     const pal = palette(), G = this.geom();
     ctx.save(); ctx.beginPath(); ctx.rect(G.x0 - 1, G.y0 - 1, G.w + 2, G.h + 2); ctx.clip();
     this.drawCellCycleModel(ctx, G);
+    this.drawTunelLine(ctx, G, s);
     let rangeN = 0;
     for (const g of this.gatesHere()){
       const {p, box} = this.gatePath(g, s); this.paths.push({g, p});
@@ -1432,6 +1476,27 @@ class Panel {
       ctx.beginPath(); ctx.roundRect ? ctx.roundRect(hb[0], hb[1], hb[2], hb[3], 4) : ctx.rect(hb[0], hb[1], hb[2], hb[3]); ctx.fill();
       ctx.globalAlpha = 1;
     }
+  }
+  // the TUNEL+ threshold as a dashed line on any dot plot that shows the TUNEL channel
+  drawTunelLine(ctx, G, s){
+    const T = state.tunel, g = T && gateById(T.posId);
+    if (!g || this.isHist || !this.sy) return;
+    const thr = tunelThreshold(g), onY = this.yn === g.xch, onX = this.xn === g.xch;
+    if (!onY && !onX) return;
+    const pal = palette();
+    ctx.save(); ctx.setLineDash([6, 4]); ctx.strokeStyle = pal.sel; ctx.lineWidth = 1.5; ctx.beginPath();
+    let lx, ly;
+    if (onY){ const [, y] = this.toPx(0, clamp(cu(this.sy.fwd(thr)), 0, 1)); ctx.moveTo(G.x0, y); ctx.lineTo(G.x0 + G.w, y); lx = G.x0 + 6; ly = y - 22; }
+    else { const [x] = this.toPx(clamp(cu(this.sx.fwd(thr)), 0, 1), 0); ctx.moveTo(x, G.y0); ctx.lineTo(x, G.y0 + G.h); lx = x + 6; ly = G.y0 + 6; }
+    ctx.stroke(); ctx.setLineDash([]);
+    const par = popCount(s, g.parent ?? 'all'), here = this.pop === (g.parent ?? 'all');
+    const txt = `TUNEL+ ≥ ${fmtSI(thr)}${here && par ? `  ${(100 * popCount(s, g.id) / par).toFixed(1)}%` : ''}`;
+    ctx.font = '600 11.5px ' + pal.fSans; const tw = ctx.measureText(txt).width + 10;
+    ly = clamp(ly, G.y0 + 2, G.y0 + G.h - 20); lx = clamp(lx, G.x0 + 2, G.x0 + G.w - tw - 2);
+    ctx.fillStyle = pal.surface; ctx.globalAlpha = .9; ctx.fillRect(lx, ly, tw, 18); ctx.globalAlpha = 1;
+    ctx.strokeStyle = pal.sel; ctx.lineWidth = 1; ctx.strokeRect(lx + .5, ly + .5, tw - 1, 17);
+    ctx.fillStyle = pal.sel; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(txt, lx + 5, ly + 9.5);
+    ctx.restore();
   }
   drawCellCycleModel(ctx, G){
     const cc = state.cc, f = cc?.fit;
@@ -1817,6 +1882,7 @@ function snapshot(){
     gates: clone(state.gates), nextId: state.nextId, labels: {...state.labels}, volumes: {...state.volumes},
     comp: {on: C.on, chs: C.chs.slice(), S: {...C.S}, ctrl: {...C.ctrl}, unst: C.unst, pop: C.pop},
     cc: cc ? {ch: cc.ch, hch: cc.hch, parent: cc.parent, singId: cc.singId, wedge: cc.wedge ? clone(cc.wedge) : null} : null,
+    tunel: tunelCfg(state.tunel),
     panels: panels.map(p => ({key: p.key, defs: p.defs, ...panelView(p)})),
   };
 }
@@ -1840,6 +1906,7 @@ function describeChange(a, b){
     return `rename channel ${k}`;
   }
   if (!same(a.cc, b.cc)) return 'cell-cycle auto-gating';
+  if (!same(a.tunel, b.tunel) && b.gates.length !== a.gates.length) return 'TUNEL analysis';
   if (b.gates.length > a.gates.length){ const n = b.gates.filter(g => !a.gates.some(h => h.id === g.id)); return n.length === 1 ? `add gate ${n[0].name}` : n.every(g => g.quad) ? 'add quadrant' : 'add gates'; }
   if (b.gates.length < a.gates.length){ const n = a.gates.filter(g => !b.gates.some(h => h.id === g.id)); return n.length === 1 ? `delete gate ${n[0].name}` : n[0].quad ? 'delete quadrant' : `delete gate ${n[0].name} and the gates inside it`; }
   for (const g of b.gates){
@@ -1866,6 +1933,7 @@ function restoreSnapshot(snap){
     C.on = snap.comp.on; C.chs = snap.comp.chs.slice(); C.S = {...snap.comp.S}; C.pop = snap.comp.pop; C.unst = live(snap.comp.unst);
     C.ctrl = {}; for (const [k, x] of Object.entries(snap.comp.ctrl)) if (live(x)) C.ctrl[k] = x;
     state.cc = snap.cc ? {...clone(snap.cc), fit: null} : null;
+    state.tunel = snap.tunel ? {...clone(snap.tunel), cache: null} : null;
     // plots: remove extras, re-add missing ones under the same letter, then restore their settings
     for (const p of [...panels]) if (!snap.panels.some(q => q.key === p.key)) removePanel(p, true);
     for (const q of snap.panels){
@@ -1933,6 +2001,7 @@ function refresh(){
   panels.forEach(p => { p.fillPops(); p.draw(); });
   renderTable();
   renderCellCycle();
+  renderTunel();
   markChange();
 }
 function setCurrent(i){
@@ -1968,6 +2037,7 @@ function setCurrentInner(i){
   panels.forEach(p => { p.draft = null; p.fillChannels(); });
   renderComp();
   fillCellCycleSetup();
+  fillTunelSetup();
   refresh();
 }
 
@@ -2263,27 +2333,31 @@ function autoCellMask(s, names){
   s.cellMask = {key, raw: s.raw, m};
   return m;
 }
+// Debris threshold on forward scatter: Otsu split of log10(FSC), used only when the low group is a separate,
+// smaller population. Returns the threshold, or null when there is no clear debris peak.
+function debrisThreshold(F, n, mask){
+  const st = Math.max(1, Math.floor(n / 30000)), L = [];
+  for (let i = 0; i < n; i += st) if (F[i] > 0 && (!mask || mask[i])) L.push(Math.log10(F[i]));
+  if (L.length <= 50) return null;
+  let lo = Infinity, hi = -Infinity; for (const v of L){ if (v < lo) lo = v; if (v > hi) hi = v; }
+  const NB = 128, h = new Float64Array(NB), w = (hi - lo) / NB || 1;
+  for (const v of L) h[Math.min(NB - 1, ((v - lo) / w) | 0)]++;
+  let tot = L.length, sumAll = 0; for (let i = 0; i < NB; i++) sumAll += i * h[i];
+  let wB = 0, sB = 0, best = 0, bi = 0;
+  for (let i = 0; i < NB; i++){
+    wB += h[i]; if (!wB) continue; const wF = tot - wB; if (!wF) break;
+    sB += i * h[i]; const mB = sB / wB, mF = (sumAll - sB) / wF, v = wB * wF * (mB - mF) ** 2;
+    if (v > best){ best = v; bi = i; }
+  }
+  let below = 0; for (const v of L) if (v < lo + (bi + 1) * w) below++;
+  return below / L.length < 0.5 ? 10 ** (lo + (bi + 1) * w) : null;
+}
 function autoCellMaskNow(s, names){
   const m = new Uint8Array(s.n).fill(1);
   const fi = s.idx['FSC-A'] ?? s.ch.findIndex(c => /^FSC/i.test(c.name));
   if (fi != null && fi >= 0){
-    const F = s.raw[fi], st = Math.max(1, Math.floor(s.n / 30000)), L = [];
-    for (let i = 0; i < s.n; i += st) if (F[i] > 0) L.push(Math.log10(F[i]));
-    if (L.length > 50){
-      let lo = Infinity, hi = -Infinity; for (const v of L){ if (v < lo) lo = v; if (v > hi) hi = v; }
-      const NB = 128, h = new Float64Array(NB), w = (hi - lo) / NB || 1;
-      for (const v of L) h[Math.min(NB - 1, ((v - lo) / w) | 0)]++;
-      let tot = L.length, sumAll = 0; for (let i = 0; i < NB; i++) sumAll += i * h[i];
-      let wB = 0, sB = 0, best = 0, bi = 0;
-      for (let i = 0; i < NB; i++){
-        wB += h[i]; if (!wB) continue; const wF = tot - wB; if (!wF) break;
-        sB += i * h[i]; const mB = sB / wB, mF = (sumAll - sB) / wF, v = wB * wF * (mB - mF) ** 2;
-        if (v > best){ best = v; bi = i; }
-      }
-      // only split if the low group really is a separate, smaller population
-      const thr = 10 ** (lo + (bi + 1) * w); let below = 0; for (const v of L) if (v < lo + (bi + 1) * w) below++;
-      if (below / L.length < 0.5) for (let i = 0; i < s.n; i++) if (!(F[i] > thr)) m[i] = 0;
-    }
+    const F = s.raw[fi], thr = debrisThreshold(F, s.n);
+    if (thr != null) for (let i = 0; i < s.n; i++) if (!(F[i] > thr)) m[i] = 0;
   }
   const sat = [...new Set([...(names || []), 'FSC-A', 'SSC-A'])].filter(n => n in s.idx).map(n => [s.raw[s.idx[n]], s.ch[s.idx[n]].range * 0.995]);
   for (const [X, lim] of sat) for (let i = 0; i < s.n; i++) if (X[i] >= lim) m[i] = 0; // one pass per channel
@@ -2446,7 +2520,7 @@ async function loadFiles(files){
     if (hadExamples){
       state.samples = state.samples.filter(s => !s.example);
       state.gates = state.gates.filter(g => !g.example && !g.cc);
-      state.cc = null;
+      state.cc = null; state.tunel = null;
       panels.forEach(p => { if (p.pop !== 'all' && !gateById(p.pop)) p.pop = 'all'; });
       state.sel = null;
       if (!state.gates.length) state.nextId = 1;
@@ -2670,6 +2744,53 @@ function makeExamples(){
     makeTube('APC', 12000, 15, 'Example: APC single stain'),
   ];
 }
+// TUNEL example: FITC-dUTP labels strand breaks, PI (FL3) gives DNA content. kind: 'neg' (treated cells, no TdT),
+// 'pos' (untreated cells + DNase I), 'untreated', 'treated' (etoposide: G2/M block and apoptosis).
+const TUNEL_TRUTH = {untreated: 0.04, treated: 0.30};
+function makeTunelTube(kind, n, seed0, label){
+  let seed = seed0;
+  const r = () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const g = () => { let u = 0, v = 0; while (!u) u = r(); while (!v) v = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+  const L = (m, sd) => 10 ** (m + sd * g());
+  const names = ['FSC-A','SSC-A','FL1-A','FL2-A','FL3-A','FL4-A','FSC-H','SSC-H','FL3-H','Width','Time'];
+  const stains = ['', '', 'TUNEL (FITC-dUTP)', '', 'PI', '', '', '', '', '', ''];
+  const treatedCells = kind === 'treated' || kind === 'neg', apo = treatedCells ? TUNEL_TRUTH.treated : TUNEL_TRUTH.untreated;
+  const cyc = treatedCells ? [0.30, 0.20, 0.50] : [0.58, 0.27, 0.15], G1 = 1.0e6, labelled = kind !== 'neg';
+  const cellDNA = () => { const k = r(); return k < cyc[0] ? G1 * (1 + 0.035 * g()) : k < cyc[0] + cyc[1] ? G1 * (1 + 0.97 * r()) * (1 + 0.03 * g()) : 1.97 * G1 * (1 + 0.033 * g()); };
+  // one cell: [DNA, FSC, SSC, FITC]
+  const cell = () => {
+    const dead = r() < apo;
+    let dna = cellDNA();
+    if (dead && r() < 0.55) dna = G1 * (0.15 + 0.75 * r() ** 0.7); // fragmented DNA leaks out: sub-G1
+    let fsc = 10 ** (6.1 + 0.08 * (Math.min(dna, 2 * G1) / G1 - 1)) * (1 + 0.06 * g()), ssc = L(5.6, 0.1);
+    if (dead){ fsc *= 0.72; ssc *= 1.3; }                                   // apoptotic cells shrink and condense
+    let fitc = L(3.3, 0.18) * (dead ? 1.4 : 1);                              // autofluorescence (higher in dying cells)
+    if (labelled && (dead || kind === 'pos')) fitc += L(kind === 'pos' ? 5.25 : 5.15, kind === 'pos' ? 0.2 : 0.25);
+    return [dna, fsc, ssc, fitc];
+  };
+  const cols = names.map(() => new Float64Array(n));
+  for (let i = 0; i < n; i++){
+    let dna, ht, fsc, ssc, fitc, dbl = false;
+    const k = r();
+    if (k < 0.07){ dna = L(4.3, 0.4); ht = dna * 0.6 * (1 + 0.05 * g()); fsc = L(5.0, 0.3); ssc = L(4.6, 0.35); fitc = L(3.0, 0.3) + (labelled && r() < 0.3 ? L(4.9, 0.3) : 0); }
+    else if (k < 0.11){ const a = cell(), b = cell(); dbl = true; dna = a[0] + b[0]; ht = 0.55 * Math.max(a[0], b[0]) * 1.12 * (1 + 0.03 * g()); fsc = (a[1] + b[1]) * 0.95; ssc = (a[2] + b[2]) * 0.9; fitc = a[3] + b[3]; }
+    else { [dna, fsc, ssc, fitc] = cell(); ht = dna * 0.55 * (1 + 0.025 * g()); }
+    const fh = (dbl ? fsc / 1.9 * 1.05 : fsc) * (0.84 + 0.02 * g());
+    // small spillover: FITC into FL2/FL3, PI into FL1/FL2 (not compensated in this example)
+    const row = [fsc, ssc, fitc + 0.0015 * dna, L(3.1, .2) + 0.14 * fitc + 0.25 * dna, dna + 0.015 * fitc, L(2.9, .25) + 0.03 * dna, fh, ssc * (0.8 + 0.03 * g()), ht + 0.015 * fitc * 0.55, 1000 * fsc / fh * (1 + 0.02 * g()), i * 1.5 + 1.5 * r()];
+    row.forEach((v, q) => cols[q][i] = v);
+  }
+  const buf = writeFCS(names, stains, cols, [['$CYT', 'Synthetic example'], ['$DATE', '04-DEC-2026'], ['$FIL', label + '.fcs'], ['$SRC', 'Generated in the browser (TUNEL, FITC-dUTP and PI)'], ['$VOL', '25000']]);
+  const smp = parseFCS(buf, label); smp.example = true; return smp;
+}
+function makeTunelExamples(){
+  return [
+    makeTunelTube('neg', 20000, 61, 'Example: TUNEL negative control, no TdT (synthetic)'),
+    makeTunelTube('pos', 20000, 62, 'Example: TUNEL positive control, DNase I (synthetic)'),
+    makeTunelTube('untreated', 30000, 63, 'Example: untreated cells, TUNEL + PI (synthetic)'),
+    makeTunelTube('treated', 30000, 64, 'Example: etoposide-treated cells, TUNEL + PI (synthetic)'),
+  ];
+}
 function makeCellCycleExamples(){
   return [
     makeCellCycleTube('untreated', 30000, 21, 'Example: cell cycle, untreated (PI, synthetic)'),
@@ -2774,14 +2895,15 @@ function wedgePts(far, rmin, rmax){
   const mid = far * 0.5;
   return [[0, 0], [mid, mid / rmax], [far, far / rmax], [far, far / rmin], [mid, mid / rmin]];
 }
-function singletWedge(s, a, hch, parent){
+function singletWedge(s, a, hch, parent, tol){
   const A = s.cols[s.idx[a]], H = s.cols[s.idx[hch]], m = popMask(s, parent), r = [], As = [];
   for (let i = 0; i < s.n; i++) if (m[i] && A[i] > 0 && H[i] > 0) As.push(A[i]);
   if (As.length < 200) return null;
   const a5 = pct(As, 0.05), a95 = pct(As, 0.95);
   for (let i = 0; i < s.n; i++) if (m[i] && A[i] >= a5 && A[i] <= a95 && H[i] > 0) r.push(A[i] / H[i]);
   const med = pct(r, 0.5), mad = pct(r.map(v => Math.abs(v - med)), 0.5) * 1.4826;
-  const k = Math.max(0.12, 4 * mad / med), rmin = med * (1 - k), rmax = med * (1 + k);
+  // band around the median area/height ratio: fixed (tol, e.g. 0.15 = ±15%) or from the spread of the data
+  const k = tol > 0 ? Math.min(tol, 0.9) : Math.max(0.12, 4 * mad / med), rmin = med * (1 - k), rmax = med * (1 + k);
   const hiA = makeScale('lin', chOf(s, a)).hi, hiH = makeScale('lin', chOf(s, hch)).hi;
   const far = Math.min(hiA, hiH * rmin) * 0.999;
   return {pts: wedgePts(far, rmin, rmax), med, rmin, rmax};
@@ -2907,6 +3029,238 @@ $('#ccCopy').addEventListener('click', () => {
   catch(e){ $('#copyFallback').hidden = false; $('#copyText').value = txt; $('#copyText').select(); }
 });
 
+/* ---------------- TUNEL ---------------- */
+// Sample roles. The threshold comes from the negative controls; the positive control is a quality check.
+const TUN_ROLES = [['neg', 'Negative control (no TdT)'], ['pos', 'Positive control (DNase I)'], ['untreated', 'Untreated'], ['treated', 'Treated'], ['exclude', 'Leave out']];
+const TUN_ROLE_NAME = Object.fromEntries(TUN_ROLES);
+function guessTunelRole(name){
+  if (/no[\s_-]*tdt|tdt[\s_-]*(neg|minus|-)|minus[\s_-]*tdt|without[\s_-]*tdt|-tdt\b|neg(ative)?[\s_-]*(ctrl|control)/i.test(name)) return 'neg';
+  if (/dnase|pos(itive)?[\s_-]*(ctrl|control)/i.test(name)) return 'pos';
+  if (/untreat|vehicle|dmso|mock|unstim|\bctrl\b|\bcontrol\b/i.test(name)) return 'untreated';
+  return 'treated';
+}
+const tunelRole = x => state.tunel?.roles?.[x.name] || guessTunelRole(x.name);
+const tunelThreshold = g => Math.min(...g.pts.map(p => p[0]));
+function ensureTunel(){ return state.tunel || (state.tunel = {roles: {}, pctl: 99}); }
+const TUN_CFG = ['ch', 'dna', 'pair', 'parent', 'fsc', 'ssc', 'tol', 'pctl', 'roles', 'cellsId', 'singId', 'posId', 'phase', 'ref', 'nNeg'];
+const tunelCfg = T => T ? clone(Object.fromEntries(TUN_CFG.filter(k => T[k] !== undefined).map(k => [k, T[k]]))) : null;
+function defaultTunelChannel(s){
+  const fl = s.ch.filter(c => !c.isScatter && !c.isTime && !/-[HW]$/i.test(c.name));
+  return (fl.find(c => /tunel|dutp|brdu|edu/i.test(c.stain || '')) || fl.find(c => /fitc|alexa ?(fluor)? ?488|af ?488/i.test(c.name + ' ' + (c.stain || ''))) ||
+    fl.find(c => c.name === 'FL1-A') || fl[0] || s.ch[0]).name;
+}
+function defaultTunelDna(s){ const c = s.ch.find(c => DNA_DYE.test(c.stain || '') && !/-[HW]$/i.test(c.name)); return c ? c.name : ''; }
+// area/height pairs available for the doublet check, DNA first
+function tunelPairs(s, dna){
+  const out = [], add = a => { const h = a.replace(/-A$/i, '-H'); if (a in s.idx && h in s.idx && h !== a && !out.some(p => p[0] === a)) out.push([a, h]); };
+  if (dna) add(dna);
+  add('FSC-A');
+  s.ch.forEach(c => { if (/-A$/i.test(c.name) && !c.isTime) add(c.name); });
+  return out;
+}
+function fillTunelSetup(){
+  const s = cur(); if (!s) return;
+  const T = state.tunel || {}, opts = (list, sel) => list.map(c => `<option value="${esc(c.name)}" ${c.name === sel ? 'selected' : ''}>${esc(c.label)}</option>`).join('');
+  const chs = s.ch.filter(c => !c.isTime && !c.isScatter);
+  const ch = T.ch && T.ch in s.idx ? T.ch : defaultTunelChannel(s);
+  $('#tunCh').innerHTML = opts(chs.length ? chs : s.ch, ch);
+  const dna = T.dna !== undefined && (T.dna === '' || T.dna in s.idx) ? T.dna : defaultTunelDna(s);
+  $('#tunDna').innerHTML = `<option value="">None (TUNEL against SSC)</option>` + opts(chs.filter(c => c.name !== ch), dna);
+  $('#tunDna').value = dna;
+  fillTunelPairs(T.pair);
+  const pv = T.parent != null ? String(T.parent) : 'all';
+  $('#tunParent').innerHTML = `<option value="all">All events</option>` + gateOptions(g => !g.tun);
+  $('#tunParent').value = [...$('#tunParent').options].some(o => o.value === pv) ? pv : 'all';
+  $('#tunPct').value = T.pctl ?? 99;
+  $('#tunFsc').value = T.fsc ?? ''; $('#tunSsc').value = T.ssc ?? ''; $('#tunTol').value = T.tol != null ? +(T.tol * 100).toFixed(2) : '';
+  renderTunelRoles();
+}
+function fillTunelPairs(want){
+  const s = cur(); if (!s) return;
+  const pairs = tunelPairs(s, $('#tunDna').value), sel = $('#tunPair');
+  sel.innerHTML = pairs.map(([a, h]) => `<option value="${esc(a + '|' + h)}">${esc(chOf(s, a).label)} against ${esc(h)}</option>`).join('') + `<option value="">None (skip doublet check)</option>`;
+  sel.value = want !== undefined && [...sel.options].some(o => o.value === want) ? want : (pairs[0] ? pairs[0].join('|') : '');
+}
+function renderTunelRoles(){
+  const t = $('#tunRoles'); if (!t) return;
+  t.innerHTML = '<tbody>' + state.samples.map((x, k) => `<tr><th scope="row">${esc(x.name)}</th><td><select id="tunRole-${k}" data-name="${esc(x.name)}" aria-label="Role of ${esc(x.name)}">` +
+    TUN_ROLES.map(([v, l]) => `<option value="${v}" ${tunelRole(x) === v ? 'selected' : ''}>${l}</option>`).join('') + `</select></td></tr>`).join('') + '</tbody>';
+}
+$('#tunRoles').addEventListener('change', e => {
+  const sel = e.target.closest('select'); if (!sel) return;
+  ensureTunel().roles[sel.dataset.name] = sel.value; state.tunel.cache = null;
+  renderTunel(); markChange('TUNEL sample roles');
+});
+$('#tunDna').addEventListener('change', () => fillTunelPairs());
+const numOrNull = v => { const t = String(v).trim(); if (!t) return null; const x = parseSI(t); return Number.isFinite(x) ? x : NaN; };
+function removeTunelGates(){
+  const kill = new Set(state.gates.filter(g => g.tun).map(g => g.id)); let grew = true;
+  while (grew){ grew = false; for (const g of state.gates) if (!kill.has(g.id) && kill.has(g.parent)){ kill.add(g.id); grew = true; } }
+  state.gates = state.gates.filter(g => !kill.has(g.id));
+  panels.forEach(p => { if (kill.has(p.pop)) p.pop = 'all'; if (kill.has(p.backgate)) p.backgate = null; });
+  if (kill.has(state.sel)) state.sel = null;
+}
+const tunGate = o => { const g = {id: state.nextId++, tun: true, ...o}; state.gates.push(g); return g; };
+async function runTunel(){
+  const s0 = cur(); if (!s0) return;
+  const cfg = {ch: $('#tunCh').value, dna: $('#tunDna').value, pair: $('#tunPair').value, parent: $('#tunParent').value === 'all' ? 'all' : +$('#tunParent').value,
+    pctl: numOrNull($('#tunPct').value) ?? 99, fsc: numOrNull($('#tunFsc').value), ssc: numOrNull($('#tunSsc').value), tol: numOrNull($('#tunTol').value)};
+  if (!(cfg.pctl > 50 && cfg.pctl < 100)){ showMsg('The threshold percentile must be between 50 and 100 (99 is usual).', false); return; }
+  if ([cfg.fsc, cfg.ssc, cfg.tol].some(Number.isNaN) || (cfg.tol != null && !(cfg.tol > 0 && cfg.tol < 90))){ showMsg('Debris and singlet settings must be numbers (or blank for automatic). The tolerance is a percentage, for example 15.', false); return; }
+  if (cfg.tol != null) cfg.tol /= 100;
+  const roles = Object.fromEntries(state.samples.map(x => [x.name, tunelRole(x)]));
+  const negs = state.samples.filter(x => roles[x.name] === 'neg' && cfg.ch in x.idx);
+  if (!negs.length){ showMsg('Set at least one tube as the negative control (no TdT) in Sample roles: the TUNEL+ threshold is set from it.', false); return; }
+  for (const x of negs) if (!x.raw) await loadSample(x);
+  hist.busy++;
+  let msg;
+  try { msg = runTunelInner(cfg, roles, negs); } finally { hist.busy--; }
+  markChange('TUNEL analysis');
+  if (msg) showMsg(msg[0], msg[1]);
+}
+function runTunelInner(cfg, roles, negs){
+  const ref = negs[0], parentId = cfg.parent === 'all' ? null : cfg.parent;
+  removeTunelGates();
+  applyComp(ref); computeMasks(ref);
+  // 1. debris: a permissive lower limit on FSC (automatic) and optionally SSC; apoptotic cells are smaller, so no upper or tight limits
+  const fsc = 'FSC-A' in ref.idx ? 'FSC-A' : ref.ch.find(c => /^FSC/i.test(c.name))?.name, ssc = 'SSC-A' in ref.idx ? 'SSC-A' : ref.ch.find(c => /^SSC/i.test(c.name))?.name;
+  let cellsId = null, fscMin = cfg.fsc;
+  if (fsc && fscMin == null) fscMin = debrisThreshold(ref.cols[ref.idx[fsc]], ref.n, popMask(ref, cfg.parent));
+  if (fsc && ssc && (fscMin != null || cfg.ssc != null)){
+    const x0 = fscMin ?? -EDGE, y0 = cfg.ssc ?? -EDGE;
+    cellsId = tunGate({name: 'Cells', parent: parentId, type: 'poly', shape: 'rect', xch: fsc, ych: ssc, xs: defaultScale(chOf(ref, fsc)), ys: defaultScale(chOf(ref, ssc)),
+      pts: [[x0, y0], [EDGE, y0], [EDGE, EDGE], [x0, EDGE]]}).id;
+    computeMasks(ref);
+  }
+  // 2. singlets: area/height band around the median ratio (DNA pulse when there is a counterstain)
+  let singId = null;
+  const [pa, ph] = cfg.pair ? cfg.pair.split('|') : [];
+  if (pa && ph && pa in ref.idx && ph in ref.idx){
+    const w = singletWedge(ref, pa, ph, cellsId ?? cfg.parent, cfg.tol);
+    if (w){ singId = tunGate({name: 'Singlets', parent: cellsId ?? parentId, type: 'poly', shape: 'poly', xch: pa, ych: ph, xs: 'lin', ys: 'lin', pts: w.pts}).id; computeMasks(ref); }
+  }
+  const base = singId ?? cellsId ?? cfg.parent;
+  // 3. threshold: the chosen percentile of the TUNEL channel in the single cells of all negative controls, pooled
+  const vals = [];
+  for (const x of negs){ applyComp(x); computeMasks(x); const m = popMask(x, base), X = x.cols[x.idx[cfg.ch]]; for (let i = 0; i < x.n; i++) if (m[i]) vals.push(X[i]); }
+  computeMasks(cur());
+  if (vals.length < 100){ state.tunel = {...cfg, roles}; return [`The negative control has only ${vals.length} single cells, too few to set a threshold. Check the debris and singlet settings.`, false]; }
+  const thr = pct(vals, cfg.pctl / 100);
+  const posId = tunGate({name: 'TUNEL+', parent: base === 'all' ? null : base, type: 'range', shape: 'range', xch: cfg.ch, ych: null, xs: defaultScale(chOf(ref, cfg.ch)), ys: null, pts: [[thr], [EDGE]]}).id;
+  // 4. DNA content ranges for apoptosis by cell-cycle phase, from an untreated tube (or the negative control)
+  let phase = null;
+  if (cfg.dna && cfg.dna in ref.idx){
+    const src = state.samples.find(x => roles[x.name] === 'untreated' && x.raw && cfg.dna in x.idx) || ref;
+    applyComp(src); computeMasks(src);
+    const m = popMask(src, base), D = src.cols[src.idx[cfg.dna]], V = []; for (let i = 0; i < src.n; i++) if (m[i]) V.push(D[i]);
+    const f = fitCellCycle(V);
+    if (f.ok) phase = {lo1: f.lo1, g1hi: f.mu1 + 2 * f.sd1, g2lo: f.mu2 - 2 * f.sd2, hi2: f.hi2, from: src.name};
+    computeMasks(cur());
+  }
+  state.tunel = {...cfg, roles, cellsId, singId, posId, phase, ref: ref.name, nNeg: vals.length, cache: null};
+  // plots: scatter (debris), pulse (singlets), TUNEL histogram with every included tube overlaid, DNA against TUNEL
+  const setup = (role, fn) => { let p = panels.find(q => q.role === role); if (!p) p = addPanel({pop: 'all'}) || panels[panels.length - 1]; p.role = role; fn(p); p.draft = null; p.setTool('select'); p.syncControls(); return p; };
+  if (fsc && ssc) setup('tun-scatter', p => { p.pop = cfg.parent; p.xn = fsc; p.xs = defaultScale(chOf(ref, fsc)); p.yn = ssc; p.ys = defaultScale(chOf(ref, ssc)); p.xr = p.yr = null; });
+  if (singId) setup('tun-pulse', p => { p.pop = cellsId ?? cfg.parent; p.xn = pa; p.xs = 'lin'; p.yn = ph; p.ys = 'lin'; p.xr = p.yr = null; });
+  const others = state.samples.filter(x => roles[x.name] !== 'exclude' && cfg.ch in x.idx).map(x => x.name);
+  setup('tun-hist', p => { p.pop = base; p.xn = cfg.ch; p.xs = defaultScale(chOf(ref, cfg.ch)); if (!p.isHist) p.y2 = p.yn; p.yn = HIST; p.overlay = others.slice(0, 8); p.norm = true; p.xr = null; });
+  const yx = cfg.dna && cfg.dna in ref.idx ? cfg.dna : ssc;
+  if (yx) setup('tun-2d', p => { p.pop = base; p.xn = yx; p.xs = yx === cfg.dna ? 'lin' : defaultScale(chOf(ref, yx)); p.yn = cfg.ch; p.ys = defaultScale(chOf(ref, cfg.ch)); p.xr = p.yr = null; });
+  state.sel = null;
+  refresh();
+  return [`TUNEL analysis done: threshold ${fmtSI(thr)} (${cfg.pctl}th percentile of ${nf.format(vals.length)} single cells in ${negs.length > 1 ? negs.length + ' negative controls' : 'the negative control'}). ` +
+    `Gates added: ${[cellsId && 'Cells', singId && 'Singlets', 'TUNEL+'].filter(Boolean).join(' → ')}. Drag the TUNEL+ gate on the histogram to adjust the threshold; the results follow.`, true];
+}
+$('#tunRun').addEventListener('click', runTunel);
+// one row of results for a sample (needs its data in memory)
+function tunelRowFor(x){
+  const T = state.tunel, g = gateById(T.posId);
+  if (!g || !(T.ch in x.idx)) return null;
+  masksFor(x);
+  const base = g.parent ?? 'all', mB = popMask(x, base), mP = popMask(x, g.id), X = x.cols[x.idx[T.ch]];
+  const nB = popCount(x, base), nP = popCount(x, g.id);
+  const med = m => { const v = []; for (let i = 0; i < x.n; i++) if (m[i]) v.push(X[i]); return v.length ? kth(Float32Array.from(v), v.length >> 1) : NaN; };
+  const row = {x, singlets: nB, pos: nP, pct: nB ? 100 * nP / nB : 0, mfi: med(mB), mfiPos: med(mP)};
+  if (T.phase && T.dna in x.idx){
+    const D = x.cols[x.idx[T.dna]], P = T.phase, c = [0, 0, 0, 0, 0];
+    for (let i = 0; i < x.n; i++) if (mP[i]){ const d = D[i]; c[d < P.lo1 ? 0 : d < P.g1hi ? 1 : d < P.g2lo ? 2 : d <= P.hi2 ? 3 : 4]++; }
+    row.phases = c;
+  }
+  return row;
+}
+let tunChain = Promise.resolve();
+function tunelRows(){
+  const T = state.tunel; if (!T || !gateById(T.posId)) return null;
+  const C = state.comp, key = JSON.stringify([state.gates, C.on, C.S, C.chs, T.ch, T.dna, T.phase]);
+  if (T.cacheKey !== key || !T.cache){ T.cacheKey = key; T.cache = new Map(); }
+  const rows = [];
+  for (const x of state.samples){
+    const role = tunelRole(x); if (role === 'exclude') continue;
+    if (!T.cache.has(x)){
+      if (!x.raw){ const k = key; tunChain = tunChain.then(async () => { await loadSample(x); if (state.tunel === T && T.cacheKey === k && !T.cache.has(x)){ T.cache.set(x, tunelRowFor(x)); computeMasks(cur()); renderTunel(); } }).catch(() => {}); rows.push({x, role, pending: true}); continue; }
+      T.cache.set(x, tunelRowFor(x));
+    }
+    const r = T.cache.get(x); if (r) rows.push({...r, role});
+  }
+  computeMasks(cur());
+  const avg = list => list.length ? list.reduce((a, r) => a + r.pct, 0) / list.length : null;
+  const ready = rows.filter(r => !r.pending);
+  return {rows, negPct: avg(ready.filter(r => r.role === 'neg')), untPct: avg(ready.filter(r => r.role === 'untreated'))};
+}
+const pctTxt = v => v == null || !Number.isFinite(v) ? '—' : fmtN(v, 1) + '%';
+function renderTunel(){
+  const out = $('#tunOut'); if (!out) return;
+  const T = state.tunel, g = T && gateById(T.posId);
+  if (!g){ out.innerHTML = state.samples.length ? `<div class="ccmsg">Set the sample roles, then press <strong>Run TUNEL analysis</strong>.</div>` : ''; return; }
+  const R = tunelRows(), thr = tunelThreshold(g), cur0 = cur();
+  const net = r => R.negPct == null ? null : r.pct - R.negPct, fold = r => R.untPct ? r.pct / R.untPct : null;
+  const posCtl = R.rows.filter(r => r.role === 'pos' && !r.pending), neg = R.rows.filter(r => r.role === 'neg' && !r.pending);
+  const checks = [
+    ['TUNEL+ threshold', `${fmtSI(thr)} on ${esc(chOf(cur0, T.ch)?.label || T.ch)}`],
+    ['Set from', `${T.pctl}th percentile of ${nf.format(T.nNeg || 0)} negative-control single cells`, T.nNeg < 2000 ? 'warn' : ''],
+    ...neg.map(r => [`Negative control ${esc(r.x.name)}`, `${pctTxt(r.pct)} TUNEL+ (expected about ${fmtN(100 - T.pctl, 1)}%)`]),
+    ...posCtl.map(r => [`Positive control ${esc(r.x.name)}`, `${pctTxt(r.pct)} TUNEL+${r.pct < 50 ? ': low, the TdT reaction may have failed' : r.pct < 80 ? ': lower than usual' : ': labelling worked'}`, r.pct < 50 ? 'warn' : r.pct >= 80 ? 'good' : '']),
+  ];
+  if (!posCtl.length) checks.push(['Positive control', 'none assigned (a DNase I-treated tube checks that the labelling worked)', 'warn']);
+  const rowHtml = r => r.pending ? `<tr><td>${esc(r.x.name)}</td><td>${TUN_ROLE_NAME[r.role]}</td><td colspan="7" class="muted">reading the file…</td></tr>` :
+    `<tr class="${r.x === cur0 ? 'cur' : ''}"><td>${esc(r.x.name)}</td><td>${TUN_ROLE_NAME[r.role]}</td><td>${nf.format(r.singlets)}</td><td>${nf.format(r.pos)}</td><td><strong>${pctTxt(r.pct)}</strong></td>` +
+    `<td>${r.role === 'neg' ? '—' : pctTxt(net(r))}</td><td>${r.role !== 'treated' || fold(r) == null ? '—' : fmtN(fold(r), 1) + '×'}</td><td>${fmtN(r.mfi, 0)}</td><td>${fmtN(r.mfiPos, 0)}</td></tr>`;
+  const phaseRows = R.rows.filter(r => r.phases);
+  out.innerHTML = `<h3>Results</h3><div class="tablewrap"><table id="tunTable"><thead><tr><th>Sample</th><th>Role</th><th>Single cells</th><th>TUNEL+</th><th>% TUNEL+</th><th title="% TUNEL+ minus the negative control's % TUNEL+">Above negative control</th><th>Fold vs untreated</th><th>Median TUNEL (single cells)</th><th>Median TUNEL (TUNEL+)</th></tr></thead><tbody>` +
+    R.rows.map(rowHtml).join('') + `</tbody></table></div>` +
+    `<div class="ccgrid tungrid"><div><h3>Checks</h3><ul class="qc">${checks.map(([k, v, c]) => `<li><span>${k}</span><span class="${c || ''}">${v}</span></li>`).join('')}</ul></div>` +
+    (phaseRows.length ? `<div><h3>TUNEL+ cells by DNA content</h3><div class="tablewrap"><table id="tunPhase"><thead><tr><th>Sample</th><th>Sub-G1</th><th>G0/G1</th><th>S</th><th>G2/M</th><th>&gt;4N</th></tr></thead><tbody>` +
+      phaseRows.map(r => { const t = r.phases.reduce((a, b) => a + b, 0); return `<tr class="${r.x === cur0 ? 'cur' : ''}"><td>${esc(r.x.name)}</td>${r.phases.map(v => `<td>${pctTxt(t ? 100 * v / t : NaN)}</td>`).join('')}</tr>`; }).join('') +
+      `</tbody></table></div><p class="note">Share of each sample's TUNEL+ cells in each DNA-content range, from the cell-cycle fit of ${esc(T.phase.from)}. Sub-G1 TUNEL+ cells have lost fragmented DNA; TUNEL+ cells with G2/M DNA died after replicating. The negative control's few TUNEL+ events are background, so its row says little.</p></div>` : '') + `</div>` +
+    `<p class="note">% TUNEL+ is of single cells. By design about ${fmtN(100 - T.pctl, 1)}% of the negative control is above the threshold, so compare samples by <em>Above negative control</em>. Drag the TUNEL+ gate on the histogram to move the threshold, or press Run TUNEL analysis again to reset it.</p>`;
+}
+function tunelTable(){
+  const R = tunelRows(); if (!R) return null;
+  const T = state.tunel, head = ['Sample', 'Role', 'Single cells', 'TUNEL+', '% TUNEL+', '% above negative control', 'Fold vs untreated', 'Median TUNEL (single cells)', 'Median TUNEL (TUNEL+)', ...(T.phase ? ['% of TUNEL+ in Sub-G1', '% in G0/G1', '% in S', '% in G2/M', '% in >4N'] : [])];
+  const rows = R.rows.filter(r => !r.pending).map(r => { const t = r.phases ? r.phases.reduce((a, b) => a + b, 0) : 0;
+    return [r.x.name, TUN_ROLE_NAME[r.role], r.singlets, r.pos, r.pct.toFixed(2), R.negPct == null || r.role === 'neg' ? '' : (r.pct - R.negPct).toFixed(2), R.untPct && r.role === 'treated' ? (r.pct / R.untPct).toFixed(2) : '',
+      Number.isFinite(r.mfi) ? +r.mfi.toPrecision(6) : '', Number.isFinite(r.mfiPos) ? +r.mfiPos.toPrecision(6) : '', ...(T.phase ? r.phases.map(v => t ? (100 * v / t).toFixed(2) : '') : [])]; });
+  return {head, rows, thr: tunelThreshold(gateById(T.posId))};
+}
+$('#tunCopy').addEventListener('click', () => {
+  const t = tunelTable(); if (!t){ showMsg('Run the TUNEL analysis first.', false); return; }
+  const txt = [t.head, ...t.rows].map(r => r.join('\t')).join('\n'), btn = $('#tunCopy');
+  try { navigator.clipboard.writeText(txt).then(() => { btn.textContent = 'Copied'; setTimeout(() => btn.textContent = 'Copy results', 1600); }, () => showTextModal(txt, 'TUNEL results')); }
+  catch (e){ showTextModal(txt, 'TUNEL results'); }
+});
+function exportTunel(kind){
+  const t = tunelTable(); if (!t){ toast('Run the TUNEL analysis first.'); return; }
+  const T = state.tunel;
+  if (kind === 'json'){
+    const json = JSON.stringify({app: 'SpectraFree', analysis: 'TUNEL', version: APP_VERSION, date: new Date().toISOString(), channel: T.ch, dnaChannel: T.dna || null,
+      threshold: t.thr, percentile: T.pctl, negativeControlEvents: T.nNeg, samples: t.rows.map(r => Object.fromEntries(t.head.map((h, i) => [h, r[i] === '' ? null : r[i]])))}, null, 2);
+    saveFile(`spectrafree-tunel-${today()}.json`, new Blob([json], {type: 'application/json'}), 'text');
+  } else {
+    const lines = ['﻿' + csvLine(t.head), ...t.rows.map(csvLine), csvLine([]), csvLine(['Threshold', t.thr, `${T.pctl}th percentile of ${T.nNeg} negative-control single cells`, 'Channel', T.ch])];
+    saveFile(`spectrafree-tunel-${today()}.csv`, new Blob(lines, {type: 'text/csv'}), 'text');
+  }
+}
+
 /* ---------------- Channel names ---------------- */
 function fillStatSel(){
   const s = cur(); if (!s) return;
@@ -2925,7 +3279,7 @@ function setLabel(name, text){
 function labelsChanged(){
   if (!cur()) return;
   panels.forEach(p => { p.fillChannels(); p.draw(); });
-  fillStatSel(); renderComp(); fillCellCycleSetup(); renderTable(); renderCellCycle(); renderLabels();
+  fillStatSel(); renderComp(); fillCellCycleSetup(); fillTunelSetup(); renderTable(); renderCellCycle(); renderTunel(); renderLabels();
 }
 function renderLabels(){
   const s = cur(), t = $('#labelsTable'); if (!s){ t.innerHTML = ''; return; }
@@ -3177,6 +3531,7 @@ function workspaceObject(){
     gates: clone(state.gates.map(g => { const {example, ...rest} = g; return rest; })), nextId: state.nextId, labels: {...state.labels}, volumes: {...state.volumes},
     comp: {on: C.on, chs: C.chs.slice(), S: {...C.S}, pop: C.pop, unst: C.unst?.name ?? null, ctrl: Object.fromEntries(Object.entries(C.ctrl).filter(([, x]) => x).map(([k, x]) => [k, x.name]))},
     cellCycle: cc ? {ch: cc.ch, hch: cc.hch, parent: cc.parent, singId: cc.singId} : null,
+    tunel: tunelCfg(state.tunel),
     plots: panels.map(p => ({key: p.key, ...panelView(p)})),
     statCh: state.statCh,
   };
@@ -3196,7 +3551,7 @@ function cleanWorkspace(o){
     .map(g => ({id: g.id, name: g.name.slice(0, 80), parent: g.parent ?? null, type: g.type, shape: ['rect', 'poly', 'range', 'quad'].includes(g.shape) ? g.shape : g.type,
       xch: g.xch, ych: g.type === 'range' ? null : g.ych, xs: g.xs, ys: g.type === 'range' ? null : g.ys, pts: g.pts.map(p => p.slice()),
       ...(g.quad && num(g.quad.group) && [1, 2, 3, 4].includes(g.quad.q) && Array.isArray(g.qc) && g.qc.length === 2 && g.qc.every(num) ? {quad: {group: g.quad.group, q: g.quad.q}, qc: g.qc.slice()} : {}),
-      ...(g.cc ? {cc: true} : {})}));
+      ...(g.cc ? {cc: true} : {}), ...(g.tun ? {tun: true} : {})}));
   if (o.gates.length && !gates.length) throw new Error('none of its gates could be read, so nothing was changed.');
   const ids = new Set(gates.map(g => g.id));
   gates.forEach(g => { if (g.parent != null && !ids.has(g.parent)) g.parent = null; });
@@ -3212,12 +3567,18 @@ function cleanWorkspace(o){
       xr: rangeOk(p.xr), yr: rangeOk(p.yr), style: ['density', 'contour', 'dots', 'grey'].includes(p.style) ? p.style : 'density',
       backgate: num(p.backgate) && ids.has(p.backgate) ? p.backgate : null, overlay: Array.isArray(p.overlay) ? p.overlay.filter(str).slice(0, 8) : [], norm: !!p.norm}));
   if (!plots.length) plots.push({key: 'A', defs: PLOT_DEFAULTS[0], pop: 'all', xn: 'FSC-A', yn: 'SSC-A', y2: null, xs: 'log', ys: 'log', role: null});
+  const tIn = o.tunel, idOk = v => num(v) && ids.has(v) ? v : null, numN = v => num(v) ? v : null;
+  const tunel = tIn && typeof tIn === 'object' && str(tIn.ch) ? {ch: tIn.ch, dna: str(tIn.dna) ? tIn.dna : '', pair: str(tIn.pair) ? tIn.pair : '', parent: popOk(tIn.parent),
+    pctl: num(tIn.pctl) && tIn.pctl > 50 && tIn.pctl < 100 ? tIn.pctl : 99, fsc: numN(tIn.fsc), ssc: numN(tIn.ssc), tol: num(tIn.tol) && tIn.tol > 0 && tIn.tol < 0.9 ? tIn.tol : null,
+    roles: Object.fromEntries(Object.entries(tIn.roles && typeof tIn.roles === 'object' ? tIn.roles : {}).filter(([k, v]) => str(k) && TUN_ROLE_NAME[v])),
+    cellsId: idOk(tIn.cellsId), singId: idOk(tIn.singId), posId: idOk(tIn.posId), ref: str(tIn.ref) ? tIn.ref : null, nNeg: num(tIn.nNeg) ? tIn.nNeg : 0,
+    phase: tIn.phase && ['lo1', 'g1hi', 'g2lo', 'hi2'].every(k => num(tIn.phase[k])) ? {lo1: tIn.phase.lo1, g1hi: tIn.phase.g1hi, g2lo: tIn.phase.g2lo, hi2: tIn.phase.hi2, from: str(tIn.phase.from) ? tIn.phase.from : ''} : null} : null;
   const ccIn = o.cellCycle;
   const cc = ccIn && str(ccIn.ch) && (ccIn.hch === '' || str(ccIn.hch)) ? {ch: ccIn.ch, hch: ccIn.hch, parent: popOk(ccIn.parent), singId: num(ccIn.singId) && ids.has(ccIn.singId) ? ccIn.singId : null, wedge: null} : null;
   return {
     snap: {gates, nextId: Math.max(num(o.nextId) ? o.nextId : 1, ...gates.map(g => g.id + 1), 1), labels, volumes,
       comp: {on: !!o.comp?.on, chs: Array.isArray(o.comp?.chs) ? o.comp.chs.filter(str) : [], S, ctrl, unst: byName(o.comp?.unst), pop: o.comp?.pop === 'all' || o.comp?.pop === 'auto' ? o.comp.pop : popOk(o.comp?.pop)},
-      cc, panels: plots},
+      cc, tunel, panels: plots},
     statCh: str(o.statCh) ? o.statCh : null,
     missing: (Array.isArray(o.samples) ? o.samples.filter(n => str(n) && !byName(n)) : []),
   };
@@ -3236,7 +3597,7 @@ $('#wsFile').addEventListener('change', e => { const f = e.target.files[0]; e.ta
 
 
 /* ---------------- Batch reports: PDF and PowerPoint ---------------- */
-const APP_VERSION = '1.5.0';
+const APP_VERSION = '1.6.0';
 // One report page for the current sample: plots on the left, statistics on the right.
 // header=false leaves the title out (the PowerPoint slide has it as editable text instead).
 function composeReportPage(W, H, opts = {}){
@@ -3261,8 +3622,10 @@ function composeReportPage(W, H, opts = {}){
   const totW = cols.reduce((a, c) => a + c[1], 0), colX = []; let acc = tx;
   cols.forEach(cl => { const w = cl[1] / totW * tableW; colX.push([acc, w]); acc += w; });
   const cc = state.cc?.fit?.ok && state.cc.compare?.some(r => r.x === s) ? state.cc.fit : null;
-  const maxRows = Math.max(3, Math.floor((bodyH - M(70) - (cc ? M(110) : 0)) / M(26)));
-  const rowH = Math.min(M(28), Math.max(M(18), (bodyH - M(70) - (cc ? M(110) : 0)) / Math.min(rows.length, maxRows)));
+  const tR = state.tunel && gateById(state.tunel.posId) ? tunelRows() : null, tun = tR?.rows.find(r => r.x === s && !r.pending) || null;
+  const extra = (cc ? M(110) : 0) + (tun ? M(110) : 0);
+  const maxRows = Math.max(3, Math.floor((bodyH - M(70) - extra) / M(26)));
+  const rowH = Math.min(M(28), Math.max(M(18), (bodyH - M(70) - extra) / Math.min(rows.length, maxRows)));
   let y = top + M(10);
   x.fillStyle = '#1d1428'; x.font = F(600, 17); x.fillText('Populations', tx, y + M(8));
   x.fillStyle = '#62577a'; x.font = F(400, 13); x.textAlign = 'right'; x.fillText(fit(`Median of ${chL}`, tableW * 0.6), tx + tableW, y + M(8)); x.textAlign = 'left';
@@ -3293,6 +3656,13 @@ function composeReportPage(W, H, opts = {}){
     x.fillText(parts.map(([k, v]) => `${k} ${fmtN(100 * v / cc.total, 1)}%`).join('   '), tx, y);
     y += M(22); x.fillStyle = '#62577a'; x.font = F(400, 13);
     x.fillText(`G2/G1 ratio ${cc.ratio.toFixed(2)} · CV G0/G1 ${fmtN(100 * cc.cv1, 1)}%`, tx, y);
+  }
+  if (tun){
+    y += M(40); x.fillStyle = '#1d1428'; x.font = F(600, 17); x.fillText(`TUNEL (${TUN_ROLE_NAME[tun.role].toLowerCase()})`, tx, y);
+    y += M(28); x.font = `${Math.round(14 * u)}px "IBM Plex Mono", Consolas, monospace`; x.fillStyle = '#2c2338';
+    x.fillText(`${fmtN(tun.pct, 1)}% TUNEL+` + (tR.negPct != null && tun.role !== 'neg' ? `   ${fmtN(tun.pct - tR.negPct, 1)}% above negative control` : '') + (tR.untPct && tun.role === 'treated' ? `   ${fmtN(tun.pct / tR.untPct, 1)}× untreated` : ''), tx, y);
+    y += M(22); x.fillStyle = '#62577a'; x.font = F(400, 13);
+    x.fillText(fit(`${nf.format(tun.pos)} of ${nf.format(tun.singlets)} single cells · threshold ${fmtSI(tunelThreshold(gateById(state.tunel.posId)))} (${state.tunel.pctl}th percentile of negative control)`, tableW), tx, y);
   }
   // plots
   const px0 = M(48), pw = tx - M(32) - px0, n = panels.length;
@@ -3438,6 +3808,7 @@ function openExportMenu(){
   const b = $('#exportBtn').getBoundingClientRect(), pop = popName(exportPop());
   const html = `<div class="mhead">Statistics</div>` + mitem('stats', 'Population statistics, all samples (.csv)') +
     (state.cc?.compare?.length ? mitem('cc', 'Cell-cycle results, all samples (.csv)') : '') +
+    (state.tunel && gateById(state.tunel.posId) ? mitem('tun-csv', 'TUNEL results, all samples (.csv)') + mitem('tun-json', 'TUNEL results, all samples (.json)') : '') +
     `<div class="msep" role="separator"></div><div class="mhead">Events in ${esc(pop)}</div>` +
     mitem('fcs', 'As an FCS file') + mitem('csv', 'As a table (.csv)') +
     `<div class="mnote">From ${esc(s.name)}. Select a gate first to export just its events.</div>` +
@@ -3448,6 +3819,7 @@ function openExportMenu(){
     `<div class="mnote">A workspace keeps your gates, plots, channel names and compensation. Open your FCS files first, then the workspace.</div>`;
   openMenu(html, 'Export', Math.max(8, b.right - 340), b.bottom + 6, v => {
     if (v === 'stats') exportStats(); else if (v === 'cc') exportCellCycle();
+    else if (v === 'tun-csv') exportTunel('csv'); else if (v === 'tun-json') exportTunel('json');
     else if (v === 'fcs' || v === 'csv') exportEvents(v); else if (v === 'plots') exportAllPlots();
     else if (v === 'rep-pdf') exportReport('pdf'); else if (v === 'rep-pptx') exportReport('pptx');
     else if (v === 'ws-save') saveWorkspace(); else if (v === 'ws-open') $('#wsFile').click();
@@ -3615,7 +3987,7 @@ $('#gateTree').addEventListener('keydown', e => {
 $('#volInput').addEventListener('change', e => { const s = cur(); if (s) setVolume(s, e.target.value); });
 
 /* ---------------- Tabs ---------------- */
-const TABS = ['pop', 'comp', 'cc', 'names', 'kw'];
+const TABS = ['pop', 'comp', 'cc', 'tun', 'names', 'kw'];
 const store = {get(k){ try { return localStorage.getItem(k); } catch (e){ return null; } }, set(k, v){ try { localStorage.setItem(k, v); return true; } catch (e){ return false; } }, del(k){ try { localStorage.removeItem(k); } catch (e){} }};
 function setTab(id, focus){
   if (!TABS.includes(id)) id = 'pop';
@@ -3761,10 +4133,21 @@ function setupCellCycleExample(){
   const C = addPanel({pop: 'all'}); if (C){ Object.assign(C, {xn: 'FL2-A', xs: 'lin', y2: 'FL2-H', yn: HIST, role: 'cc-hist'}); C.syncControls(); }
   state.comp.chs = candidates(state.samples[0]);
 }
-const EXAMPLE_SETS = {accuri: setupAccuriExample, cellcycle: setupCellCycleExample, tcell: setupTCellExample};
+// TUNEL: no gates yet, so the trainee runs the analysis; the four plots are the ones it reuses
+function setupTunelExample(){
+  state.samples = makeTunelExamples(); state.cur = 0; state.nextId = 1;
+  const add = (o) => { const p = addPanel({pop: 'all'}); if (p){ Object.assign(p, o); p.syncControls(); } };
+  add({xn: 'FSC-A', xs: 'log', yn: 'SSC-A', ys: 'log', role: 'tun-scatter'});
+  add({xn: 'FL3-A', xs: 'lin', yn: 'FL3-H', ys: 'lin', role: 'tun-pulse'});
+  add({xn: 'FL1-A', xs: 'log', y2: 'FL3-A', yn: HIST, role: 'tun-hist'});
+  add({xn: 'FL3-A', xs: 'lin', yn: 'FL1-A', ys: 'log', role: 'tun-2d'});
+  state.comp.chs = candidates(state.samples[0]);
+}
+const EXAMPLE_SETS = {accuri: setupAccuriExample, cellcycle: setupCellCycleExample, tunel: setupTunelExample, tcell: setupTCellExample};
 const EXAMPLE_MSG = {
   accuri: 'Loaded the 4-colour example: a stained sample (FITC, PE, PerCP, APC), an unstained control and four single stains. Try Auto-compensate in the Compensation tab.',
   cellcycle: 'Loaded the cell-cycle example: untreated and G2/M-arrested cells stained with PI. Open the Cell cycle tab and press Run auto-gating.',
+  tunel: 'Loaded the TUNEL example: a no-TdT negative control, a DNase I positive control, and untreated and etoposide-treated cells, labelled with FITC-dUTP and counterstained with PI. Check the sample roles in the TUNEL tab, then press Run TUNEL analysis.',
   tcell: 'Loaded the 11-colour T-cell activation example: stimulated and unstimulated tubes, an unstained control and 11 single stains. Compensation is on, using the matrix stored in the files. Try turning it off, or press Auto-compensate in the Compensation tab and compare.'};
 function loadExampleSet(kind){
   if (!EXAMPLE_SETS[kind]) kind = 'accuri';
@@ -3772,11 +4155,11 @@ function loadExampleSet(kind){
   try {
     panels.forEach(p => { p.draft = null; p.drag = null; });
     for (const p of [...panels]) removePanel(p, true);
-    state.labels = {}; state.volumes = {}; state.cc = null; state.sel = null; state.gates = []; state.nextId = 1;
+    state.labels = {}; state.volumes = {}; state.cc = null; state.tunel = null; state.sel = null; state.gates = []; state.nextId = 1;
     state.comp = {on: false, chs: [], S: {}, ctrl: {}, unst: null, pop: 'auto'};
     EXAMPLE_SETS[kind]();
     state.exampleSet = kind;
-    if (kind !== 'cellcycle') detectControls(); // the PI tubes have no compensation controls
+    if (kind !== 'cellcycle' && kind !== 'tunel') detectControls(); // these sets have no compensation controls
     $('#autoReport').hidden = true;
     setCurrent(0);
   } finally { hist.busy--; }
@@ -3796,6 +4179,7 @@ $('#exampleSel').addEventListener('change', e => {
       loadExampleSet(kind);
       clearTimeout(toastTimer); $('#toast').hidden = true;
       if (kind === 'cellcycle') setTab('cc');
+      if (kind === 'tunel') setTab('tun');
       showMsg(EXAMPLE_MSG[kind], true);
     }, 30);
   };
